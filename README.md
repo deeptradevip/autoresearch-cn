@@ -1,68 +1,95 @@
-# autoresearch
+# autoresearch-cn
 
-Autonomous LLM pretraining research, driven by AI agents.
+> **致谢**
+> 本项目翻译自 [autoresearch](https://github.com/karpathy/autoresearch)
+> 感谢 [Andrej Karpathy](https://github.com/karpathy) 的开源贡献
+> 原项目采用 MIT 许可证
 
-The idea: give an AI agent a small but real LLM training setup and let it run experiments overnight. It modifies the code, trains for 5 minutes, checks if the result improved, keeps or discards, and repeats. You wake up in the morning to a log of experiments and (hopefully) a better model.
+---
 
-This particular implementation is trying to be the least fancy baseline, but it's clear how one would adjust the `program.md` file to run more sophisticated research programs with more elaborate instructions. For example, the agent can actively do little experiments on research while the job is running.
+让 AI 自己训练 AI 的实验项目。
 
-The training code here is a simplified single-GPU implementation of [nanochat](https://github.com/karpathy/nanochat).
+**这是什么？**
 
-A bit more context on this project is here in this [tweet](https://x.com/karpathy/status/2029701092347630069). This code in particular is a simpler, more self-contained version that I thought people might like to play with.
+想象一下：你晚上睡觉前，给 AI 助手一个小型语言模型训练环境，让它自己做实验。它会：
+- 修改训练代码
+- 训练 5 分钟
+- 看看效果有没有变好
+- 好的就保留，不好的就丢弃
+- 然后继续尝试新想法
 
-## How it works
+第二天早上醒来，你就能看到一晚上的实验记录，还有（希望是）一个更好的模型。
 
-The repo is deliberately small and only has a few files:
+**为什么有意思？**
 
-- **`constants.py`** — fixed rules: sequence length, time budget, eval tokens. Not modified.
-- **`prepare.py`** — one-time data prep (downloads training data, trains a BPE tokenizer) and runtime utilities (dataloader, evaluation). Not modified.
-- **`train.py`** — the single file the agent edits. Contains the full GPT model, optimizer (Muon + AdamW), and training loop. Everything is fair game: architecture, hyperparameters, optimizer, batch size, etc.
-- **`program.md`** — instructions for the agent. Point your agent here and let it go.
+这个项目故意做得很简单，但你可以看到如何扩展它。比如修改 `program.md` 文件，让 AI 在训练的同时做更多研究。
 
-Training runs for a **fixed 5-minute time budget** (wall clock, excluding startup/compilation). The metric is **val_bpb** (validation bits per byte) — lower is better, and vocab-size-independent so architectural changes are fairly compared.
+训练代码改编自 [nanochat](https://github.com/karpathy/nanochat)，简化成了单 GPU 版本。
 
-## Quick start
+更多背景可以看这条[推文](https://x.com/karpathy/status/2029701092347630069)。
 
-**Requirements:** A single NVIDIA GPU (tested on H100), Python 3.10+, [uv](https://docs.astral.sh/uv/).
+## 工作原理
+
+项目很小，只有几个文件：
+
+- **`constants.py`** — 一些固定的设置（序列长度、训练时间等），不会被改动
+- **`prepare.py`** — 准备训练数据和工具函数，不会被改动
+- **`train.py`** — AI 唯一会修改的文件，包含模型结构、优化器、训练流程等
+- **`program.md`** — 给 AI 的工作指南
+
+每次训练固定跑 **5 分钟**（不包括启动时间）。
+
+评估指标是 **val_bpb**（验证集上每字节的比特数）— 数字越小越好。这个指标不受词表大小影响，所以可以公平比较不同的模型改动。
+
+## 快速开始
+
+**需要准备：**
+- 一张 NVIDIA GPU（在 H100 上测试过）
+- Python 3.10 或更高版本
+- [uv](https://docs.astral.sh/uv/)（Python 包管理工具）
 
 ```bash
-# 1. Install dependencies
+# 1. 安装依赖包
 uv sync
 
-# 2. Download data and train tokenizer (one-time, ~5 min)
+# 2. 下载数据并准备分词器（只需运行一次，大约 5 分钟）
 uv run prepare.py
 
-# 3. Run a single training experiment (5 min + startup)
+# 3. 跑一次训练试试（5 分钟训练 + 启动时间）
 uv run train.py
 ```
 
-## Running the agent
+## 如何让 AI 自己跑实验
 
-Simply spin up your Claude/Codex or whatever you want in this repo, then you can something like:
-
-```
-Hi have a look at program.md and let's kick off a new experiment! let's do the setup first.
-```
-
-The `program.md` file is essentially a super lightweight "skill".
-
-## Project structure
+在这个项目目录里启动你的 Claude 或其他 AI 助手，然后对它说：
 
 ```
-constants.py    — fixed constants (do not modify)
-prepare.py      — data prep + runtime utilities (do not modify)
-train.py        — model, optimizer, training loop (agent modifies this)
-program.md      — agent instructions
-pyproject.toml  — dependencies
+你好，请看看 program.md 文件，我们来开始一个新实验吧！先做准备工作。
 ```
 
-## Design choices
+`program.md` 文件就像是给 AI 的工作手册。
 
-- **Single file to modify.** The agent only touches `train.py`. This keeps the scope manageable and diffs reviewable.
-- **Fixed time budget.** Training always runs for exactly 5 minutes. This makes experiments directly comparable regardless of what the agent changes (model size, batch size, architecture, etc).
-- **BPB metric.** Bits per byte is independent of tokenizer vocabulary size, so the agent could in principle change the vocab size and still get a fair comparison.
-- **Self-contained.** No external dependencies beyond PyTorch and a few small packages. No distributed training, no complex configs. One GPU, one file, one metric.
+## 项目结构
 
-## License
+```
+constants.py    — 固定设置（不改）
+prepare.py      — 数据准备工具（不改）
+train.py        — 模型和训练代码（AI 会改这个）
+program.md      — AI 的工作指南
+pyproject.toml  — 依赖包列表
+```
+
+## 为什么这样设计
+
+- **只改一个文件** — AI 只能修改 `train.py`，这样改动范围可控，容易查看
+- **固定训练时间** — 每次都跑 5 分钟，这样不管 AI 怎么改（模型大小、批次大小等），实验结果都能直接对比
+- **用 BPB 指标** — 每字节比特数不受词表大小影响，即使 AI 改了词表大小，也能公平比较
+- **简单独立** — 除了 PyTorch 和几个小工具包，没有其他依赖。不需要多卡训练，不需要复杂配置。一张卡，一个文件，一个指标
+
+## 开源协议
 
 MIT
+
+---
+
+**再次感谢 [Andrej Karpathy](https://github.com/karpathy) 的精彩工作！**

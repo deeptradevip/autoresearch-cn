@@ -1,7 +1,10 @@
 """
-Autoresearch pretraining script. Single-GPU, single-file.
-Cherry-picked and simplified from nanochat.
-Usage: uv run train.py
+Autoresearch 预训练脚本。单 GPU，单文件。
+从 nanochat 精选并简化。
+用法：uv run train.py
+
+本文件是 https://github.com/karpathy/autoresearch 项目的一部分（中文化版本）
+感谢 Andrej Karpathy (https://github.com/karpathy) 的原创工作
 """
 
 import os
