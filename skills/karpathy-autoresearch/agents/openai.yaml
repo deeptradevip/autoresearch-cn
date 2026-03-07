@@ -1,0 +1,17 @@
+name: Karpathy Autoresearch
+description: 深度学习自动实验方法论，让 AI 自主迭代优化神经网络模型
+instructions: |
+  当用户需要自动跑深度学习实验、迭代优化模型时使用此 Skill。
+  
+  核心流程：
+  1. 创建实验分支 autoresearch/<日期>
+  2. 初始化 results.tsv 记录表
+  3. 进入实验循环：修改代码 → 运行 → 评估 → 保留或回退
+  
+  关键规则：
+  - 只修改 train.py，其他文件只读
+  - 固定 5 分钟训练时间，用 val_bpb 评估（越小越好）
+  - 有效就留（keep），无效就扔（discard/crash）
+  - 永不询问用户，自主决策直到被中断
+  
+  实验思路：学习率调优 → 优化器更换 → 模型深度/宽度 → 注意力变体 → 激活函数

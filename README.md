@@ -14,16 +14,13 @@
 
 项目本身很简单，就几个文件。但你能从中看到这种"AI 做研究"的模式怎么运作，以及怎么扩展到更复杂的场景。训练代码来自 [nanochat](https://github.com/karpathy/nanochat)，我们把它改成了单 GPU 版本。想了解更多背景，可以看 Karpathy 的这条[推文](https://x.com/karpathy/status/2029701092347630069)。
 
-## 工作原理
+## 学习资源
 
-整个项目就几个文件，分工很明确：
+如果你想深入理解这个项目的每个细节，可以看：
 
-- **`constants.py`** — 比赛规则，固定不变的常量（上下文长度、训练时间等）
-- **`prepare.py`** — 数据准备工具，下载数据和训练分词器
-- **`train.py`** — 核心文件，AI 只能改这个。里面有模型定义、优化器、训练循环
-- **`program.md`** — AI 的工作手册，告诉它该怎么做实验
-
-每次训练都是固定 **5 分钟**（不算启动时间）。评估用的是 **val_bpb**（验证集上的 bits per byte），数字越小说明模型越好。这个指标的好处是不受词表大小影响，不同配置之间可以直接比较。
+- **[TUTORIAL.md](TUTORIAL.md)** — 从零开始的详细教程，讲解数据处理、模型架构、训练流程
+- **原项目** — https://github.com/karpathy/autoresearch
+- **nanochat** — https://github.com/karpathy/nanochat
 
 ## 快速开始
 
@@ -44,6 +41,17 @@ uv run train.py
 ```
 
 第一次运行 `prepare.py` 会下载数据和训练分词器，之后就不用再跑了。
+
+## 工作原理
+
+整个项目就几个文件，分工很明确：
+
+- **`constants.py`** — 比赛规则，固定不变的常量（上下文长度、训练时间等）
+- **`prepare.py`** — 数据准备工具，下载数据和训练分词器
+- **`train.py`** — 核心文件，AI 只能改这个。里面有模型定义、优化器、训练循环
+- **`program.md`** — AI 的工作手册，告诉它该怎么做实验
+
+每次训练都是固定 **5 分钟**（不算启动时间）。评估用的是 **val_bpb**（验证集上的 bits per byte），数字越小说明模型越好。这个指标的好处是不受词表大小影响，不同配置之间可以直接比较。
 
 ## 让 AI 自己做实验
 
@@ -80,14 +88,6 @@ AI 只能修改 `train.py`，其他文件都是只读的。这样改动范围可
 
 **保持简单**
 只依赖 PyTorch 和几个必要的库，单 GPU 单文件。代码简单意味着 AI 更容易理解和修改。
-
-## 学习资源
-
-如果你想深入理解这个项目的每个细节，可以看：
-
-- **[TUTORIAL.md](TUTORIAL.md)** — 从零开始的详细教程，讲解数据处理、模型架构、训练流程
-- **原项目** — https://github.com/karpathy/autoresearch
-- **nanochat** — https://github.com/karpathy/nanochat
 
 ## 开源协议
 
