@@ -6,6 +6,8 @@
 
 ---
 
+![teaser](progress.png)
+
 ## 这个项目是干什么的
 
 你可以把这个项目理解成一个"AI 研究员的实验室"。
@@ -30,24 +32,28 @@
 - [uv](https://docs.astral.sh/uv/) 包管理器
 
 ```bash
-# 1. 安装依赖
+# 1. 安装 uv（如果还没装）
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 2. 安装依赖
 uv sync
 
-# 2. 准备数据（第一次运行，大概 5 分钟）
+# 3. 准备数据（第一次运行，大概 2 分钟）
 uv run prepare.py
 
-# 3. 跑一次训练试试（5 分钟训练 + 启动时间）
+# 4. 跑一次训练试试（5 分钟训练 + 启动时间）
 uv run train.py
 ```
 
 第一次运行 `prepare.py` 会下载数据和训练分词器，之后就不用再跑了。
 
+**平台支持说明**：目前代码需要 NVIDIA GPU。理论上可以支持 CPU、MPS 等平台，但会增加代码复杂度。如果需要其他平台支持，可以参考完整版的 [nanochat](https://github.com/karpathy/nanochat) 仓库。
+
 ## 工作原理
 
 整个项目就几个文件，分工很明确：
 
-- **`constants.py`** — 比赛规则，固定不变的常量（上下文长度、训练时间等）
-- **`prepare.py`** — 数据准备工具，下载数据和训练分词器
+- **`prepare.py`** — 数据准备工具，下载数据和训练分词器（固定不变）
 - **`train.py`** — 核心文件，AI 只能改这个。里面有模型定义、优化器、训练循环
 - **`program.md`** — AI 的工作手册，告诉它该怎么做实验
 
@@ -66,7 +72,6 @@ uv run train.py
 ## 项目结构
 
 ```
-constants.py    — 固定常量（上下文长度、训练时间等）
 prepare.py      — 数据准备工具（下载数据、训练分词器）
 train.py        — 训练脚本（AI 改这个文件）
 program.md      — AI 工作手册
@@ -81,13 +86,17 @@ pyproject.toml  — 依赖配置
 AI 只能修改 `train.py`，其他文件都是只读的。这样改动范围可控，不会把整个项目搞乱。
 
 **固定训练时间**
-每次都跑 5 分钟，这样不同实验的结果可以直接比较。不会出现"这个模型好是因为训练时间长"的情况。
+每次都跑 5 分钟，这样不同实验的结果可以直接比较。不会出现"这个模型好是因为训练时间长"的情况。这意味着每小时约 12 个实验，睡一觉能跑约 100 个实验。
 
 **公平的评估指标**
 用 BPB（bits per byte）而不是常见的 perplexity。BPB 不受词表大小影响，8K 词表和 32K 词表的模型可以公平比较。
 
 **保持简单**
 只依赖 PyTorch 和几个必要的库，单 GPU 单文件。代码简单意味着 AI 更容易理解和修改。
+
+## 相关分支
+
+- [miolini/autoresearch-macos](https://github.com/miolini/autoresearch-macos) - macOS 支持版本
 
 ## 开源协议
 
